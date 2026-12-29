@@ -125,6 +125,8 @@ modules:
           url-template: https://github.com/KDAB/KDSingleApplication/releases/download/v$version/kdsingleapplication-$version.tar.gz
 
   - name: sparsehash
+    build-options:
+      cxxflags: -std=gnu++17
     sources:
       - type: archive
         url: https://github.com/sparsehash/sparsehash/archive/sparsehash-2.0.4.tar.gz
