@@ -1,18 +1,9 @@
 app-id: org.strawberrymusicplayer.strawberry
 runtime: org.kde.Platform
-runtime-version: '6.11'
+runtime-version: '6.12'
 sdk: org.kde.Sdk
-rename-icon: strawberry
 command: strawberry-wrapper
-cleanup:
-  - /include
-  - /lib/cmake
-  - /lib/pkgconfig
-  - /share/info
-  - /share/man
-  - /share/tagparser
-  - /share/c++utilities
-  - /bin/mmc-tool
+rename-icon: strawberry
 finish-args:
   - --share=ipc
   - --socket=fallback-x11
@@ -33,6 +24,16 @@ finish-args:
   - --talk-name=org.kde.StatusNotifierWatcher
   - --talk-name=org.kde.kglobalaccel
   - --filesystem=xdg-run/app/com.discordapp.Discord:create
+cleanup:
+  - /include
+  - /lib/cmake
+  - /lib/pkgconfig
+  - /mkspecs
+  - /share/doc
+  - /share/info
+  - /share/man
+  - '*.la'
+  - '*.a'
 
 modules:
   - name: boost
@@ -42,28 +43,27 @@ modules:
       - ./b2 -j $FLATPAK_BUILDER_N_JOBS install
     sources:
       - type: archive
-        url: https://archives.boost.io/release/1.92.0/source/boost_1_92_0.tar.gz
-        sha256: c4a3b310ddd2472416e091067166b0713be97c63f38c212c484ada022fd296ce
+        url: https://archives.boost.io/release/1.93.0/source/boost_1_93_0.tar.gz
+        sha256: 63439228b95bae035ca1c61c3e30fce9d85ffd1adb3ccb759ef99f017b9aa9c2
         x-checker-data:
           type: anitya
           project-id: 6845
           url-template: https://archives.boost.io/release/$version/source/boost_${version0}_${version1}_${version2}.tar.gz
+
   - name: chromaprint
-    config-opts:
-      - -DCMAKE_BUILD_TYPE=Release
     buildsystem: cmake-ninja
     sources:
       - type: archive
-        url: https://github.com/acoustid/chromaprint/releases/download/v1.6.1/chromaprint-1.6.1.tar.gz
-        sha256: 3368805af0ee47b9df74df10b5001a44569e01df2844dab520031720dde9ad23
+        url: https://github.com/acoustid/chromaprint/releases/download/v1.6.2/chromaprint-1.6.2.tar.gz
+        sha256: d54ada62c16b2db396d3251ec54fc7a58909c163131a1cfcf7fa6407dbc14360
         x-checker-data:
           type: anitya
           project-id: 286
           url-template: https://github.com/acoustid/chromaprint/releases/download/v$version/chromaprint-$version.tar.gz
+
   - name: libebur128
     buildsystem: cmake-ninja
     config-opts:
-      - -DCMAKE_BUILD_TYPE=Release
       - -DCMAKE_POLICY_VERSION_MINIMUM=3.5
     sources:
       - type: archive
@@ -73,6 +73,7 @@ modules:
           type: anitya
           project-id: 7316
           url-template: https://github.com/jiixyj/libebur128/archive/refs/tags/v$version.tar.gz
+
   - name: libcdio
     config-opts:
       - --without-cd-drive
@@ -83,23 +84,24 @@ modules:
       - --without-iso-read
       - --with-pic
       - --disable-static
+    cleanup:
+      - /bin
     sources:
       - type: archive
-        url: https://github.com/libcdio/libcdio/releases/download/2.3.0/libcdio-2.3.0.tar.gz
-        sha256: 37bcb13296febbcff9dc4485834bac09212cb463c31fcea52f70ee1dd3a5a5de
+        url: https://github.com/libcdio/libcdio/releases/download/2.4.0/libcdio-2.4.0.tar.gz
+        sha256: bf7cde63762bb12db7755c395c441e49406fde7e1d9f9a9be7e3b940b1f405d7
         x-checker-data:
           type: anitya
           project-id: 1573
           url-template: https://github.com/libcdio/libcdio/releases/download/$version/libcdio-$version.tar.gz
-    cleanup:
-      - /bin
+
   - name: libmtp
-    cleanup:
-      - /bin
-      - /share
     config-opts:
       - --disable-static
       - --with-udev=/app/lib/udev
+    cleanup:
+      - /bin
+      - /share
     sources:
       - type: archive
         url: https://github.com/libmtp/libmtp/releases/download/v1.1.23/libmtp-1.1.23.tar.gz
@@ -108,11 +110,10 @@ modules:
           type: anitya
           project-id: 10017
           url-template: https://github.com/libmtp/libmtp/releases/download/v$version/libmtp-$version.tar.gz
+
   - name: KDSingleApplication
     buildsystem: cmake-ninja
-    builddir: true
     config-opts:
-      - -DCMAKE_BUILD_TYPE=Release
       - -DKDSingleApplication_EXAMPLES=OFF
     sources:
       - type: archive
@@ -122,7 +123,10 @@ modules:
           type: anitya
           project-id: 370439
           url-template: https://github.com/KDAB/KDSingleApplication/releases/download/v$version/kdsingleapplication-$version.tar.gz
+
   - name: sparsehash
+    build-options:
+      cxxflags: -std=gnu++17
     sources:
       - type: archive
         url: https://github.com/sparsehash/sparsehash/archive/sparsehash-2.0.4.tar.gz
@@ -131,10 +135,10 @@ modules:
           type: anitya
           project-id: 4863
           url-template: https://github.com/sparsehash/sparsehash/archive/sparsehash-$version.tar.gz
+
   - name: uchardet
     buildsystem: cmake-ninja
     config-opts:
-      - -DCMAKE_BUILD_TYPE=Release
       - -DCMAKE_POLICY_VERSION_MINIMUM=3.5
       - -DBUILD_BINARY=OFF
       - -DBUILD_STATIC=OFF
@@ -148,29 +152,10 @@ modules:
           type: anitya
           project-id: 9265
           url-template: https://www.freedesktop.org/software/uchardet/releases/uchardet-$version.tar.xz
-  - name: libsecret
-    buildsystem: meson
-    config-opts:
-      - -Dmanpage=false
-      - -Dvapi=false
-      - -Dgtk_doc=false
-      - -Dintrospection=false
-      - -Dbash_completion=disabled
-    cleanup:
-      - /bin
-      - /share
-    sources:
-      - type: archive
-        url: https://download.gnome.org/sources/libsecret/0.21/libsecret-0.21.8.2.tar.xz
-        sha256: 142948339c5b971d8f6a8c7099521f6fd319b6fe73d2694b4e6d3310ed28b6e6
-        x-checker-data:
-          type: gnome
-          name: libsecret
-          stable-only: true
+
   - name: strawberry
     buildsystem: cmake-ninja
     config-opts:
-      - -DCMAKE_BUILD_TYPE=Release
       - -DENABLE_GPOD=OFF
     post-install:
       - install -D -t ${FLATPAK_DEST}/bin/ strawberry-wrapper
